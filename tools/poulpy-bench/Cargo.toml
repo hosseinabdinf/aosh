@@ -10,6 +10,7 @@ publish = false
 readme = "README.md"
 
 [dependencies]
+poulpy-aosh.workspace = true
 criterion = {workspace = true}
 rand = {workspace = true}
 serde = {workspace = true, features = ["derive"]}

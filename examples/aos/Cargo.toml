@@ -1,0 +1,23 @@
+[package]
+name = "poulpy-aos-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+poulpy-aosh.workspace = true
+poulpy-cpu-portable.workspace = true
+rand.workspace = true
+fips203 = { version = "0.4", default-features = false, features = ["default-rng", "ml-kem-768"] }
+fips204 = { version = "0.4", default-features = false, features = ["default-rng", "ml-dsa-65"] }
+chacha20poly1305 = "0.10"
+anyhow.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "aosh_protocol"
+harness = false

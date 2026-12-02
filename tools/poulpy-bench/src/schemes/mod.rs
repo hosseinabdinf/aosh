@@ -1,3 +1,4 @@
+pub mod aosh;
 pub mod bin_fhe;
 pub mod ckks;
 pub mod ckks_bootstrapping;

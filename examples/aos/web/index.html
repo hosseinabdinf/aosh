@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ace of SPADE · Protocol lab</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0b1019;
+    --panel: #121b2a;
+    --line: #2e4156;
+    --text: #ebf4ff;
+    --muted: #a9bed3;
+    --cyan: #66edfb;
+    --pink: #ffa2da;
+    --mono: ui-monospace, "Cascadia Code", monospace;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: radial-gradient(ellipse at 82% 0%, #23203d, transparent 44%), var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, sans-serif;
+}
+main { width: min(1200px, 100% - 40px); margin: auto; padding: 28px 0 56px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { color: var(--cyan); font: bold 15px var(--mono); letter-spacing: .12em; }
+.meta, label, .flow small { color: var(--muted); font: 13px/1.5 var(--mono); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .75fr); gap: 36px; align-items: center; padding: 36px 0 30px; }
+h1 { font-size: clamp(2.5rem, 5.8vw, 4.6rem); line-height: .98; margin: 0 0 18px; letter-spacing: -.055em; }
+h1 span { color: var(--cyan); }
+p { margin: 0 0 12px; color: var(--muted); }
+.flow { list-style: none; margin: 0; padding: 12px; display: grid; gap: 6px; border: 1px solid var(--line); background: #0b1320; }
+.flow li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 9px 13px; border-left: 2px solid var(--line); background: var(--panel); font: 600 14px/1.5 var(--mono); }
+.flow .active { border-color: var(--pink); color: var(--pink); }
+.flow .done { border-color: var(--cyan); color: var(--cyan); }
+.flow small { text-align: right; }
+form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, .85fr) auto; gap: 14px; align-items: end; padding: 18px; border: 1px solid var(--line); border-top: 2px solid var(--cyan); background: var(--panel); }
+input, select, button { margin-top: 5px; width: 100%; padding: 10px 12px; border: 1px solid #536a83; border-radius: 3px; background: var(--bg); color: var(--text); font: 14px/1.5 var(--mono); }
+button { background: var(--cyan); color: #09202d; border-color: var(--cyan); font-weight: bold; cursor: pointer; }
+button:disabled, select:disabled { opacity: .65; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+#status { min-height: 24px; margin: 10px 0 24px; color: var(--cyan); overflow-wrap: anywhere; }
+#status.error { color: var(--pink); }
+.layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.layout > div { display: grid; gap: 14px; }
+section { padding: 18px; border: 1px solid var(--line); background: var(--panel); }
+h2 { font-size: 19px; margin: 0 0 8px; }
+details { background: var(--bg); border: 1px solid var(--line); margin-top: 8px; padding: 10px 12px; }
+summary { cursor: pointer; font: 14px/1.5 var(--mono); overflow-wrap: anywhere; }
+.summary-size { color: var(--cyan); margin-left: .6em; }
+details p { margin: 10px 0; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--pink); font: 12px/1.6 var(--mono); }
+code { color: var(--cyan); overflow-wrap: anywhere; }
+.scroll { max-height: 300px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font: 13px var(--mono); }
+td, th { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: var(--panel); color: var(--muted); }
+.mismatch { color: var(--pink); }
+.bits { display: flex; flex-wrap: wrap; gap: 6px; }
+.bits button { margin: 0; width: auto; min-width: 40px; background: var(--bg); color: var(--muted); border-color: var(--line); }
+.bits .yes { color: var(--cyan); border-color: var(--cyan); background: #143747; }
+.bits [aria-pressed="true"] { box-shadow: inset 0 -3px var(--pink); }
+[hidden] { display: none; }
+@media (max-width: 760px) {
+    .hero, .layout { grid-template-columns: 1fr; gap: 18px; }
+    form { grid-template-columns: 1fr 1fr; }
+    form label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 430px) { form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <span class="brand">♠ ACE OF SPADE</span>
+        <span class="meta">Poulpy / Local protocol lab</span>
+    </header>
+    <div class="hero">
+        <div>
+            <h1>Inside an <span>encrypted query</span></h1>
+            <p>Follow a live AoS run from an owner’s values to the positions that match a user’s query.</p>
+            <p class="meta">Research presets · Use synthetic values</p>
+        </div>
+        <ol class="flow" aria-label="Protocol stages">
+            <li id="setup">Establish access <small>Owner · Curator · User</small></li>
+            <li id="encrypt">Encrypt and upload <small>Owner → Curator</small></li>
+            <li id="retrieve">Retrieve ciphertext <small>Curator → User</small></li>
+            <li id="decode">Decode the match mask <small>User</small></li>
+        </ol>
+    </div>
+    <form id="controls">
+        <label>Owner’s values<input id="values" value="1, 2, 2, 4" required maxlength="350"></label>
+        <label>User’s query<input id="query" value="2" inputmode="numeric" required maxlength="20"></label>
+        <label>Benchmark preset<select id="preset"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+        <button id="submit">Run protocol →</button>
+    </form>
+    <div class="meta" id="status" role="status">Ready for a fresh key setup.</div>
+    <div class="layout">
+        <section>
+            <h2>Message transcript</h2>
+            <p class="meta" id="wire-hint">Seven signed messages appear as the protocol runs.</p>
+            <div id="wire"></div>
+        </section>
+        <div>
+            <section>
+                <h2>Encrypted record</h2>
+                <div id="record" class="meta">Waiting for owner encryption.</div>
+            </section>
+            <section>
+                <h2>Match mask</h2>
+                <p class="meta" id="mask-hint">Waiting for user decryption.</p>
+                <div class="bits" id="mask"></div>
+            </section>
+            <section>
+                <h2>Local computation</h2>
+                <p>The user computes <code>r = (c₀ − c₁ · dk) mod 65537</code> and decodes the nearest bit. A position matches when every decoded bit agrees with its public check bit.</p>
+                <label>Inspect position<select id="position" disabled></select></label>
+                <div id="check-table" class="scroll" hidden>
+                    <table aria-label="Per-check decoding results">
+                        <thead><tr><th scope="col">Check</th><th scope="col">c₀</th><th scope="col">r</th><th scope="col">Public</th><th scope="col">Decoded</th></tr></thead>
+                        <tbody id="checks"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const messages = [
+    ["mj · Owner → Curator", "Register the owner identifier, sealed for the curator."],
+    ["m1 · Curator → Owner", "Deliver authenticated public parameters."],
+    ["m2 · User → Curator", "Request authorization for this owner and query value."],
+    ["m3 · Curator → User", "Deliver the query key, sealed for this user."],
+    ["m4 · Owner → Curator", "Upload the signed encrypted record."],
+    ["m5 · User → Curator", "Request access to the stored record."],
+    ["m6 · Curator → User", "Return the signed ciphertext for local decoding."],
+];
+const stages = ["setup", "encrypt", "retrieve", "decode"];
+let samples = [];
+
+function element(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+}
+
+function progress(current) {
+    stages.forEach((stage, index) => {
+        $(stage).classList.toggle("active", index === current);
+        $(stage).classList.toggle("done", index < current);
+        if (index === current) $(stage).setAttribute("aria-current", "step");
+        else $(stage).removeAttribute("aria-current");
+    });
+}
+
+function renderChecks() {
+    const index = $("position").selectedIndex;
+    const rows = samples[index] ?? [];
+    $("check-table").hidden = !rows.length;
+    $("checks").replaceChildren(...rows.map(event => {
+        const row = element("tr", "");
+        for (const value of [event.check + 1, event.scalar, event.residual, +event.public, +event.decoded]) {
+            row.append(element("td", value));
+        }
+        if (event.public !== event.decoded) row.lastChild.className = "mismatch";
+        return row;
+    }));
+    Array.from($("mask").children).forEach((button, position) => {
+        button.setAttribute("aria-pressed", String(position === index));
+    });
+}
+$("position").onchange = renderChecks;
+
+function receive(event) {
+    switch (event.event) {
+        case "wire": {
+            const [heading, description] = messages[event.kind];
+            const details = element("details", "");
+            const summary = element("summary", heading);
+            const size = element("span", event.bytes.toLocaleString() + " B");
+            size.className = "summary-size";
+            summary.append(size);
+            details.append(summary, element("p", description), element("pre", event.preview));
+            $("wire").append(details);
+            $("wire-hint").textContent = "Expand a message to view its first 96 signed packet bytes.";
+            $("status").textContent = heading;
+            if (event.kind === 3) progress(1);
+            if (event.kind === 4) progress(2);
+            if (event.kind === 6) progress(3);
+            break;
+        }
+        case "encrypted":
+            $("record").textContent = event.bytes.toLocaleString() + " encoded bytes · Fresh LWE randomness for each check.";
+            break;
+        case "check":
+            samples[event.position].push(event);
+            break;
+        case "result":
+            $("mask").replaceChildren(...event.mask.map((value, index) => {
+                const button = element("button", value ? "1" : "0");
+                button.setAttribute("aria-label", "Position " + (index + 1) + (value ? ", match" : ", no match"));
+                if (value) button.className = "yes";
+                button.onclick = () => {
+                    $("position").selectedIndex = index;
+                    renderChecks();
+                };
+                return button;
+            }));
+            $("mask-hint").textContent = "1 = match · 0 = no match · Select a bit to inspect its checks.";
+            renderChecks();
+            progress(stages.length);
+            $("status").textContent = "Complete · " + event.mask.filter(Boolean).length + " matching positions";
+            break;
+        case "error":
+            throw Error("The Rust protocol run failed.");
+    }
+}
+
+$("controls").onsubmit = async event => {
+    event.preventDefault();
+    const values = $("values").value.trim().split(/[\s,]+/);
+    const query = $("query").value.trim();
+    const preset = $("preset").value;
+    if (values.length > 16 || ![...values, query].every(value => /^\d{1,20}$/.test(value) && BigInt(value) < 2n ** 64n)) {
+        $("status").classList.add("error");
+        $("status").textContent = "Enter 1–16 unsigned 64-bit integers and a valid query.";
+        return;
+    }
+    $("submit").disabled = true;
+    $("status").classList.remove("error");
+    $("status").textContent = "Generating keys…";
+    $("wire").replaceChildren();
+    $("wire-hint").textContent = "Seven signed messages appear as the protocol runs.";
+    $("mask").replaceChildren();
+    $("mask-hint").textContent = "Waiting for user decryption.";
+    $("record").textContent = "Waiting for owner encryption.";
+    samples = values.map(() => []);
+    $("position").replaceChildren(...values.map((value, index) => element("option", (index + 1) + " · value " + value)));
+    $("position").disabled = false;
+    renderChecks();
+    progress(0);
+    try {
+        const response = await fetch("/run", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({values, query, preset}),
+        });
+        if (!response.ok) throw Error("Run rejected (" + response.status + ").");
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+        let pending = "";
+        let complete = false;
+        for (;;) {
+            const {done, value} = await reader.read();
+            if (done) break;
+            const lines = (pending + value).split("\n");
+            pending = lines.pop();
+            for (const line of lines) {
+                const update = JSON.parse(line);
+                receive(update);
+                if (update.event === "result") complete = true;
+            }
+            renderChecks();
+        }
+        if (!complete) throw Error("The transcript ended before decryption.");
+    } catch (error) {
+        $("status").classList.add("error");
+        $("status").textContent = error.message;
+    } finally {
+        $("submit").disabled = false;
+    }
+};
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@ members = [
     "poulpy-hal",
     "poulpy-core",
     "poulpy-mhe",
+    "schemes/poulpy-aosh",
     "schemes/poulpy-ckks",
     "schemes/poulpy-bin-fhe",
     "libs/poulpy-blas",
@@ -15,6 +16,7 @@ members = [
     "backends/poulpy-cpu-oracle",
     "backends/poulpy-gpu-portable",
     "tools/poulpy-bench",
+    "examples/aos",
     "examples/keccak",
     "examples/resnet20",
 ]
@@ -24,6 +26,7 @@ default-members = [
     "poulpy-hal",
     "poulpy-core",
     "poulpy-mhe",
+    "schemes/poulpy-aosh",
     "schemes/poulpy-ckks",
     "schemes/poulpy-bin-fhe",
     "libs/poulpy-blas",
@@ -54,6 +57,7 @@ debug = true
 strip = false
 
 [workspace.dependencies]
+poulpy-aosh = {path = "schemes/poulpy-aosh", version = "0.10.0"}
 poulpy-hal = {path = "poulpy-hal", version = "0.10.0"}
 poulpy-core = {path = "poulpy-core", version = "0.10.0"}
 poulpy-mhe = {path = "poulpy-mhe", version = "0.10.0"}

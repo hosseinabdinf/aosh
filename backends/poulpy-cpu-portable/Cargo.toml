@@ -140,3 +140,7 @@ required-features = ["enable-core"]
 name = "noise"
 harness = false
 required-features = ["enable-core"]
+
+[[bench]]
+name = "aosh_scheme"
+harness = false
