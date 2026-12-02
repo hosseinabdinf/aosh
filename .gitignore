@@ -9,3 +9,4 @@ target/
 
 # git worktrees used for base-vs-patch benchmarking
 .worktrees/
+agent
