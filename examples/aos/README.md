@@ -36,6 +36,10 @@ python3 examples/aos/web/serve.py
 
 Open **http://127.0.0.1:8765/**, enter 1–16 comma- or whitespace-separated synthetic values, choose a query and preset, and select **Run protocol**. Expand any transcript entry to see its packet byte preview. Select a match-mask bit to inspect the modular calculation and per-check results for that position. Each browser run streams events directly from a fresh Rust transcript. Press Ctrl+C in the server terminal to stop it. Use `--port 8766` if port 8765 is already in use.
 
+### Datasets
+
+AoS has two dataset use cases. Hypnogram analysis locates occurrences and runs of an authorized sleep-stage label. Genomic-record analysis locates and counts authorized dinucleotide matches. The dataset guides describe the bundled files, the source citations, and how the records map to AoS queries. [SIESTA hypnograms](dataset/hypnogram/README.md) · [Harvard Dataverse SNP profiles](dataset/dna/README.md)
+
 ### DNA lab
 
 Open **http://127.0.0.1:8765/dna** and choose a synthetic DNA file. Plain TXT files use one sequence per nonempty line. FASTA records may wrap across lines. The browser reads the file locally and sends only the selected encoded windows to the loopback server.
@@ -93,3 +97,20 @@ cargo bench --locked -p poulpy-aos-protocol --bench aosh_protocol -- --quick
 ```
 
 Criterion covers all three presets at 4 and 16 positions. It measures the full transcript with fresh enrollment, registration, initial and cached issuance, signed upload, signed retrieval, local decoding, and batches of one or four sequential retrieve-and-decode requests against a stored record. The runner reports the byte size of all seven signed messages. Timings include the corresponding encoding and cryptographic operations and exclude network transit and disk I/O. Remove `-- --quick` for the default Criterion sampling profile.
+
+### Full-file dataset benchmarks
+
+The `aosh_datasets` runner makes one end-to-end pass per selected preset. The bundled defaults are `b000101.txt` with sleep-stage query `2` and `F_G200215433.txt` with dinucleotide query `AC`.
+
+```sh
+cargo bench --locked -p poulpy-aos-protocol --bench aosh_datasets -- hypnogram all
+cargo bench --locked -p poulpy-aos-protocol --bench aosh_datasets -- dna all
+```
+
+Select `small`, `medium`, or `large` to run a single preset. Add an absolute TXT path and a query after the preset to override the defaults. The hypnogram reader accepts whitespace-separated integer labels. The DNA reader tests every overlapping two-base window within each nonempty line and reports windows skipped for ambiguous bases. [Hypnogram dataset](dataset/hypnogram/README.md) · [DNA dataset](dataset/dna/README.md)
+
+The runner uploads records of up to 128 positions and starts a fresh curator session after each 4,096 positions to bound memory. Each session reuses one query key for its records. It compares every decoded position against plaintext and fails on a disagreement. The report includes total time, position throughput, time by protocol stage, match counts, and encoded ciphertext sizes. Total time also includes verification and ciphertext size accounting. A full genomic run takes several minutes across all presets.
+
+```sh
+cargo bench --locked -p poulpy-aos-protocol --bench aosh_datasets -- --test
+```
