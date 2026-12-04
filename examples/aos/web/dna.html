@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ace of SPADE · DNA lab</title>
+<script src="/dna.js" defer></script>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0b1019;
+    --panel: #121b2a;
+    --line: #2e4156;
+    --text: #ebf4ff;
+    --muted: #a9bed3;
+    --cyan: #66edfb;
+    --pink: #ffa2da;
+    --mono: ui-monospace, "Cascadia Code", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+    margin: 0;
+    background: radial-gradient(ellipse at 82% 0%, #23203d, transparent 44%), var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, sans-serif;
+}
+main { width: min(1200px, 100% - 40px); margin: auto; padding: 28px 0 56px; }
+header, .heading, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+header, .heading { justify-content: space-between; }
+header { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { color: var(--cyan); font: bold 15px var(--mono); letter-spacing: .12em; }
+a { color: var(--cyan); text-underline-offset: .25em; }
+.hero { padding: 36px 0 22px; }
+h1 { font-size: clamp(2.5rem, 5.8vw, 4.6rem); line-height: .98; margin: 0 0 16px; letter-spacing: -.055em; }
+h1 span { color: var(--cyan); }
+p { margin: 0 0 12px; }
+.meta, label, output { color: var(--muted); font: 13px/1.5 var(--mono); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .39fr); gap: 18px; align-items: start; }
+.stack { display: grid; gap: 18px; min-width: 0; }
+.panel { min-width: 0; padding: 18px; border: 1px solid var(--line); background: var(--panel); }
+.primary { border-top: 2px solid var(--cyan); }
+.decode { border-top: 2px solid var(--pink); }
+h2 { font-size: 19px; margin: 0 0 8px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+input, select, button { margin-top: 5px; width: 100%; padding: 9px 10px; border: 1px solid #536a83; border-radius: 3px; background: var(--bg); color: var(--text); font: 14px/1.5 var(--mono); }
+input[type="file"] { width: min(100%, 470px); }
+input[type="range"] { margin: 14px 0 6px; padding: 0; accent-color: var(--cyan); }
+button { width: auto; background: var(--cyan); color: #09202d; border-color: var(--cyan); font-weight: bold; cursor: pointer; }
+.secondary { background: var(--bg); color: var(--cyan); }
+:disabled { opacity: .58; cursor: default; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+#file-status, #selection-status, #run-status { margin-top: 10px; overflow-wrap: anywhere; }
+.error { color: var(--pink); }
+.track { position: relative; overflow: hidden; height: 10px; margin: 8px 0 4px; background: #24354a; }
+.track span { position: absolute; height: 100%; min-width: 4px; max-width: 100%; background: var(--cyan); box-shadow: 0 0 9px #66edfb88; }
+.axis { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.sequence { display: flex; flex-wrap: wrap; gap: 3px; padding: 10px; margin: 10px 0; background: var(--bg); border: 1px solid var(--line); }
+.base { display: inline-flex; width: 1.4em; justify-content: center; border-radius: 2px; background: #273149; color: var(--text); font: 600 13px/1.65 var(--mono); }
+.base-a { background: #163d49; color: #8af4ff; }
+.base-c { background: #263d66; color: #b6ccff; }
+.base-g { background: #4a2d4d; color: #ffbce8; }
+.base-t { background: #38482e; color: #ddf7a8; }
+.base.match { box-shadow: inset 0 -2px var(--pink); }
+.scroll { overflow: auto; max-height: 340px; border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font: 13px/1.5 var(--mono); }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { position: sticky; top: 0; background: #19263a; color: var(--muted); }
+td .base { margin-right: 2px; }
+tr.match { background: #153340; color: var(--cyan); }
+.result { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.result strong { color: var(--cyan); }
+#matches { overflow-wrap: anywhere; }
+@media (max-width: 780px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <span class="brand">♠ ACE OF SPADE</span>
+        <a class="meta" href="/">Protocol lab</a>
+    </header>
+    <div class="hero">
+        <h1>Search <span>encrypted DNA</span></h1>
+        <p>Slide across a DNA sequence, encrypt the selected windows, and find an exact pattern with AoS.</p>
+        <p class="meta">Research presets · Use synthetic sequences</p>
+    </div>
+    <div class="layout">
+        <div class="stack">
+            <section class="panel primary" aria-labelledby="file-heading">
+                <h2 id="file-heading">Load a sequence</h2>
+                <label for="file">DNA file · TXT or FASTA, up to 5 MiB</label><br>
+                <input id="file" type="file" accept=".txt,.fa,.fasta,.fna,text/plain">
+                <p id="file-status" class="meta" role="status">The browser reads the file locally. Only the selected encoded windows are sent to the local lab.</p>
+            </section>
+            <section id="viewer" class="panel" aria-labelledby="selection-heading" hidden>
+                <div class="heading">
+                    <h2 id="selection-heading">Select windows</h2>
+                    <output id="span"></output>
+                </div>
+                <fieldset id="selection">
+                    <div class="fields">
+                        <label>Sequence<select id="record"></select></label>
+                        <label>Pattern length<input id="length" type="number" min="1" max="32" value="8" required></label>
+                        <label>Window count<input id="count" type="number" min="1" max="16" value="16" required></label>
+                        <label>Start base<input id="start" type="number" min="1" value="1" required></label>
+                    </div>
+                    <input id="slider" type="range" min="1" value="1" aria-label="Slide to a starting base">
+                </fieldset>
+                <div class="track" aria-hidden="true"><span id="region"></span></div>
+                <div class="axis meta"><span>1</span><span id="end"></span></div>
+                <div id="bases" class="sequence" aria-label="Selected sequence bases"></div>
+                <p id="selection-status" class="meta"></p>
+                <div class="scroll" tabindex="0" aria-label="Selected DNA windows">
+                    <table>
+                        <thead><tr><th>Start base</th><th>Window</th><th>Match</th></tr></thead>
+                        <tbody id="windows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <section class="panel decode" aria-labelledby="decode-heading">
+            <h2 id="decode-heading">Encrypt &amp; query</h2>
+            <label>Preset<select id="preset"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+            <div class="actions">
+                <button id="encrypt" type="button" disabled>Encrypt selection</button>
+                <button id="discard" class="secondary" type="button" hidden>Discard</button>
+            </div>
+            <form id="query-form">
+                <label>Query pattern<input id="query" type="text" spellcheck="false" autocapitalize="characters" autocomplete="off" disabled required></label>
+                <button id="decrypt" type="submit" disabled>Decrypt &amp; find matches</button>
+            </form>
+            <p id="run-status" class="meta" role="status">Choose a sequence and encrypt a selection to enable queries.</p>
+            <div id="result" class="result" hidden>
+                <strong id="summary"></strong>
+                <p id="matches" class="meta"></p>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

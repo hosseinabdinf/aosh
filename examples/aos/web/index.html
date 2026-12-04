@@ -75,7 +75,7 @@ th { position: sticky; top: 0; background: var(--panel); color: var(--muted); }
 <main>
     <header>
         <span class="brand">♠ ACE OF SPADE</span>
-        <span class="meta">Poulpy / Local protocol lab</span>
+        <a class="meta" style="color: var(--cyan)" href="/dna">DNA lab →</a>
     </header>
     <div class="hero">
         <div>
@@ -221,10 +221,10 @@ function receive(event) {
 
 $("controls").onsubmit = async event => {
     event.preventDefault();
-    const values = $("values").value.trim().split(/[\s,]+/);
+    const values = $("values").value.split(/[\s,]+/).filter(Boolean);
     const query = $("query").value.trim();
     const preset = $("preset").value;
-    if (values.length > 16 || ![...values, query].every(value => /^\d{1,20}$/.test(value) && BigInt(value) < 2n ** 64n)) {
+    if (values.length < 1 || values.length > 16 || ![...values, query].every(value => /^\d{1,20}$/.test(value) && BigInt(value) < 2n ** 64n)) {
         $("status").classList.add("error");
         $("status").textContent = "Enter 1–16 unsigned 64-bit integers and a valid query.";
         return;

@@ -36,6 +36,12 @@ python3 examples/aos/web/serve.py
 
 Open **http://127.0.0.1:8765/**, enter 1–16 comma- or whitespace-separated synthetic values, choose a query and preset, and select **Run protocol**. Expand any transcript entry to see its packet byte preview. Select a match-mask bit to inspect the modular calculation and per-check results for that position. Each browser run streams events directly from a fresh Rust transcript. Press Ctrl+C in the server terminal to stop it. Use `--port 8766` if port 8765 is already in use.
 
+### DNA lab
+
+Open **http://127.0.0.1:8765/dna** and choose a synthetic DNA file. Plain TXT files use one sequence per nonempty line. FASTA records may wrap across lines. The browser reads the file locally and sends only the selected encoded windows to the loopback server.
+
+Choose a sequence, a pattern length from 1 to 32 bases, and up to 16 overlapping windows. Use the slider or enter a one-based start position. Windows containing ambiguous bases are marked as skipped. Select **Encrypt selection**, enter a pattern of the chosen length, then select **Decrypt & find matches** to see the decoded mask and one-based match positions. Each encrypted selection accepts one query and expires after five minutes.
+
 ### Remote SSH
 
 When the checkout is remote, run this command on your local machine with your normal SSH destination. Then start the launcher in the remote shell and open the same loopback URL in your local browser.

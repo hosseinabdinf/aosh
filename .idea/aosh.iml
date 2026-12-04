@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="EMPTY_MODULE" version="4">
+  <component name="NewModuleRootManager">
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-arm/benches" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-arm/examples" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-arm/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-arm/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-avx/benches" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-avx/examples" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-avx/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-avx/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-avx512/benches" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-avx512/examples" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-avx512/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-avx512/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-oracle/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-oracle/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-portable/benches" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-portable/examples" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-portable/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-portable/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-rayon/benches" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-rayon/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-cpu-rayon/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-gpu-portable/benches" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/backends/poulpy-gpu-portable/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/examples/aos/benches" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/examples/aos/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/examples/aos/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/examples/keccak/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/examples/resnet20/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/libs/poulpy-blas/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/libs/poulpy-libm/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/poulpy-core/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/poulpy-hal/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/poulpy-hal/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/poulpy-mhe/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/schemes/poulpy-aosh/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/schemes/poulpy-bin-fhe/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/schemes/poulpy-ckks/examples" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/schemes/poulpy-ckks/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tools/poulpy-bench/src" isTestSource="false" />
+      <excludeFolder url="file://$MODULE_DIR$/target" />
+    </content>
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="sourceFolder" forTests="false" />
+  </component>
+</module>
